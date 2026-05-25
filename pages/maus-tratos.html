@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Maus-Tratos</title>
+
+  <link rel="stylesheet" href="../style.css">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+</head>
+
+<body>
+
+<div class="main">
+
+  <h1>Maus-Tratos a Animais</h1>
+
+  <br>
+
+  <iframe 
+  src="../pdfs/maus-tratos.pdf"
+  width="100%"
+  height="800px">
+</iframe>
+
+  <br><br>
+
+  <div class="nav-buttons">
+
+    <button id="prev-page">
+      Página Anterior
+    </button>
+
+    <button id="next-page">
+      Próxima Página
+    </button>
+
+  </div>
+
+  <br>
+
+  <a href="../index.html" class="btn">
+    Voltar
+  </a>
+
+</div>
+
+<script>
+
+const url = '../pdfs/maus-tratos.pdf';
+
+let pdfDoc = null;
+let pageNum = 1;
+
+const canvas = document.getElementById('pdf-render');
+const ctx = canvas.getContext('2d');
+
+async function renderPage(num){
+
+  const page = await pdfDoc.getPage(num);
+
+  const viewport = page.getViewport({
+    scale:1.5
+  });
+
+  canvas.height = viewport.height;
+  canvas.width = viewport.width;
+
+  await page.render({
+    canvasContext:ctx,
+    viewport:viewport
+  }).promise;
+
+}
+
+async function loadPDF(){
+
+  pdfDoc = await pdfjsLib.getDocument(url).promise;
+
+  renderPage(pageNum);
+
+}
+
+document.getElementById('next-page').addEventListener('click',()=>{
+
+  if(pageNum >= pdfDoc.numPages) return;
+
+  pageNum++;
+
+  renderPage(pageNum);
+
+});
+
+document.getElementById('prev-page').addEventListener('click',()=>{
+
+  if(pageNum <= 1) return;
+
+  pageNum--;
+
+  renderPage(pageNum);
+
+});
+
+loadPDF();
+
+</script>
+
+</body>
+</html>
